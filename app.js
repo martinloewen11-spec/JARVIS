@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id),DB="jarvis_v5_";
 const read=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(DB+k))??d}catch{return d}},write=(k,v)=>localStorage.setItem(DB+k,JSON.stringify(v));
+for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith("jarvis_")&&!key.startsWith(DB))localStorage.removeItem(key)}
 let data={tasks:read("tasks",[]),events:read("events",[]),projects:read("projects",[]),notes:read("notes",[]),memory:read("memory",[]),routines:read("routines",[]),school:read("school",""),chat:read("chat",[])},engine=null,busy=false,recognition=null;
 const defaults={open:"JARVIS - Website öffnen",note:"JARVIS - Notiz speichern",reminder:"JARVIS - Erinnerung erstellen"};let shortcutNames=read("shortcuts",defaults);
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
