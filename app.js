@@ -91,4 +91,4 @@ $("voiceSelect").onchange=()=>write("voiceURI",$("voiceSelect").value);
 $("testVoice").onclick=()=>speakText("Guten Tag. JARVIS ist bereit. Wie kann ich dir helfen?");
 
 $("eraseData").onclick=()=>{if(!confirm("Wirklich alle lokalen JARVIS-Daten löschen?"))return;Object.keys(localStorage).filter(k=>k.startsWith(DB)).forEach(k=>localStorage.removeItem(k));location.reload()};
-restoreChat();render();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+restoreChat();render();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));window.addEventListener("load",()=>{if(!engine){$("modelMessage").textContent="JARVIS initialisiert das lokale KI-Gehirn automatisch. Beim ersten Start kann der Download einige Minuten dauern.";loadModel()}});
