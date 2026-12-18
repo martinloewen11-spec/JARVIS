@@ -33,5 +33,6 @@ try{const webllm=await import("https://esm.run/@mlc-ai/web-llm");llm=await webll
 catch(e){llm=null;btn.disabled=false;btn.textContent="Erneut versuchen";status("Laden fehlgeschlagen: "+(e?.message||"Speicher oder WebGPU nicht ausreichend"));$("agentModelInfo").textContent="Dieses Gerät oder der Browser konnte das Modell nicht laden. Kein kostenpflichtiger Dienst wurde gestartet. Lokale Befehle funktionieren weiter."}};
 $("sendBtn").addEventListener("click",e=>{e.stopImmediatePropagation();send()},true);
 $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopImmediatePropagation();send()}},true);
+$("micBtn").addEventListener("click",e=>{e.stopImmediatePropagation();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){bubble("Spracheingabe wird in diesem Browser nicht unterstützt.");return}const rec=new SR();rec.lang="de-DE";rec.onresult=ev=>{$("chatInput").value=ev.results[0][0].transcript;send()};rec.onerror=()=>bubble("Spracheingabe konnte nicht gestartet werden.");rec.start()},true);
 refresh();
 })();
