@@ -26,3 +26,19 @@ Configure each shortcut to accept text input and perform only the action you wan
 
 ## Privacy
 Workspace data is stored in this browser's localStorage. It is not automatically synced or backed up. Clearing website data or changing browser profiles may remove it. Do not store passwords or sensitive secrets in the app.
+
+
+## Erweiterte Sprachaktionen
+Mit geladenem lokalen Modell kann JARVIS natürliche Aufträge als Aktionen erkennen: Aufgaben, Notizen, Gedächtnis, Projekte, Routinen und Termine erstellen; Aufgaben abhaken; Listen anzeigen; zwischen eigenen App-Bereichen navigieren; und iPhone-Aktionen an einen von dir eingerichteten Kurzbefehl übergeben. Vor jeder Änderung fragt JARVIS nach Bestätigung.
+
+Der universelle Kurzbefehl heißt standardmäßig `JARVIS - Aktion ausführen`. JARVIS übergibt einen JSON-Text wie `{"action":"start_timer","input":"10 Minuten"}`. Erstelle in Apples Kurzbefehle-App einen Kurzbefehl, der Texteingabe annimmt, diese in ein Wörterbuch umwandelt, die Werte `action` und `input` ausliest und mit Wenn-Zweigen nur die gewünschten Aktionen ausführt. Beispiele: Timer starten, Fokus setzen, Nachricht senden (Empfänger und Text vorher prüfen), Erinnerung erstellen, Notiz erstellen oder eine fest ausgewählte App öffnen. Nachrichten und andere folgenreiche Aktionen sollten zusätzlich in Kurzbefehle bestätigt werden.
+
+Beispielbefehle:
+- „Erstelle einen Termin für Mathe am 2026-12-20 um 15:00 Uhr.“
+- „Markiere Mathe lernen als erledigt.“
+- „Zeige meine Projekte.“
+- „Starte einen Timer für 10 Minuten.“
+- „Aktiviere Fokus Nicht stören.“
+- „Öffne die Kamera-App.“
+
+Der lokale Aktionsparser ist eine KI-Auswertung und kann sich irren. Prüfe deshalb immer die angezeigte Aktion. Eine PWA kann weiterhin weder den systemweiten iOS-Zeiger bewegen noch beliebige Bildschirmstellen antippen oder andere Apps auslesen.
