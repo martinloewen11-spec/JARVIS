@@ -22,7 +22,32 @@ if((m=q.match(/^(?:erstelle|setze|füge hinzu) (?:eine )?erinnerung\s*:?\s*(.+)$
 return null}
 function context(){const m=read("memoryCategories",{});return "Lokales Gedächtnis: "+JSON.stringify(m)+" Offene Aufgaben: "+JSON.stringify(read("tasks",[]).filter(x=>!x.done).slice(0,10))+" Notizen: "+JSON.stringify(read("notes",[]).slice(0,5))+" Routinen: "+JSON.stringify(read("routines",[]))+" Schulnotizen: "+String(read("untisText","")).slice(0,900)}
 async function skillFor(q){try{const index=await fetch("./skills/index.json").then(r=>r.ok?r.json():[]);const s=index.find(x=>(x.keywords||[]).some(k=>q.toLowerCase().includes(k)));if(!s)return "Kein zusätzlicher Skill erforderlich.";const response=await fetch(s.file);if(!response.ok)return "Skill-Anleitung nicht verfügbar.";return "Aktiver Skill: "+s.name+" "+(await response.text()).slice(0,5000)}catch{return "Skill-Bibliothek ist gerade nicht erreichbar."}}
+async function interpretAction(q){
+const prompt='Return only JSON: {"action":"add_task|add_note|add_routine|list_tasks|list_notes|open_url|create_reminder|chat","value":"","url":""}. Choose chat for ordinary questions. Never invent content. For open_url only use an explicitly supplied complete http(s) URL. User request: '+q;
+const r=await llm.chat.completions.create({messages:[{role:"system",content:"You are a strict intent parser. Return valid JSON only."},{role:"user",content:prompt}],temperature:0,max_tokens:100});
+let raw=(r.choices?.[0]?.message?.content||"").trim().replace(/^json\s*/i,"");
+const a=JSON.parse(raw);
+const allowed=["add_task","add_note","add_routine","list_tasks","list_notes","open_url","create_reminder","chat"];
+if(!a||!allowed.includes(a.action))return null;
+a.value=typeof a.value==="string"?a.value.trim():"";a.url=typeof a.url==="string"?a.url.trim():"";
+return a;
+}
+async function runIntent(a){
+if(!a||a.action==="chat")return null;
+if(["add_task","add_note","add_routine","create_reminder"].includes(a.action)&&(!a.value||a.value.length>300))return null;
+if(a.action==="add_task"||a.action==="add_note"||a.action==="add_routine"){
+const label=a.action==="add_task"?"Aufgabe":a.action==="add_note"?"Notiz":"Routinen-Schritt";
+if(!confirm("JARVIS möchte Folgendes speichern:\n"+a.value+"\nFortfahren?"))return "Aktion abgebrochen.";
+const key=a.action==="add_task"?"tasks":a.action==="add_note"?"notes":"routines";add(key,a.value);return label+" gespeichert.";
+}
+if(a.action==="list_tasks"){const xs=read("tasks",[]).filter(x=>!x.done);return xs.length?"Offene Aufgaben:\n"+xs.map((x,i)=>(i+1)+". "+x.text).join("\n"):"Keine offenen Aufgaben."}
+if(a.action==="list_notes"){const xs=read("notes",[]);return xs.length?"Deine Notizen:\n"+xs.slice(0,8).map((x,i)=>(i+1)+". "+x).join("\n"):"Noch keine Notizen gespeichert."}
+if(a.action==="open_url"){if(!/^https?:\/\//i.test(a.url)||a.url.length>500)return null;if(!confirm("JARVIS möchte diese Website öffnen:\n"+a.url+"\nFortfahren?"))return "Aktion abgebrochen.";shortcut("open","JARVIS - Website öffnen",a.url);return "Website-Kurzbefehl an iOS übergeben. Bitte prüfe die Aktion dort."}
+if(a.action==="create_reminder"){if(!confirm("JARVIS möchte diese Erinnerung an iOS übergeben:\n"+a.value+"\nFortfahren?"))return "Aktion abgebrochen.";shortcut("reminder","JARVIS - Erinnerung erstellen",a.value);return "Erinnerungs-Kurzbefehl an iOS übergeben. Bitte prüfe die Aktion dort."}
+return null;
+}
 async function send(){if(busy)return;const input=$("chatInput"),q=input.value.trim();if(!q)return;input.value="";bubble(q,true);const result=command(q);if(result){bubble(result);history.push({role:"user",content:q},{role:"assistant",content:result});history=history.slice(-12);save("agentHistory",history);return}
+if(llm&&/(aufgabe|notiz|routine|erinnerung|website|öffne|zeige|liste|speicher|füge|erstelle|trag|schreib)/i.test(q)){busy=true;status("JARVIS prüft die gewünschte Aktion …");$("sendBtn").disabled=true;try{const intent=await interpretAction(q);const handled=await runIntent(intent);if(handled){bubble(handled);history.push({role:"user",content:q},{role:"assistant",content:handled});history=history.slice(-12);save("agentHistory",history);return}}catch(e){status("Aktion nicht eindeutig erkannt · normale Antwort folgt")}finally{busy=false;$("sendBtn").disabled=false}}
 if(!llm){bubble("Deine lokalen Funktionen sind bereit. Für freie Fragen lade zuerst das lokale KI-Modell oben. Es benötigt keine API und kostet keine Gebühren.");return}
 busy=true;status("JARVIS denkt …");$("sendBtn").disabled=true;
 try{const msgs=[{role:"system",content:"Du bist JARVIS, ein deutschsprachiger persönlicher Assistent. Antworte verständlich und ehrlich. Du bist ein kleines lokales Modell, nicht ChatGPT. Behaupte niemals, andere Apps oder den Bildschirm zu steuern. Aktionen kann die App nur über lokale Skills und bestätigte iPhone-Kurzbefehle ausführen. Erfinde keine erledigten Aktionen. Nutze das folgende lokale Gedächtnis nur als Kontext.\n"+context()+" "+await skillFor(q)},...history.slice(-6),{role:"user",content:q}];const out=await llm.chat.completions.create({messages:msgs,temperature:.6,max_tokens:220});const answer=out.choices?.[0]?.message?.content?.trim()||"Ich konnte keine Antwort erzeugen.";bubble(answer);history.push({role:"user",content:q},{role:"assistant",content:answer});history=history.slice(-12);save("agentHistory",history);status("Lokales KI-Modell bereit")}
