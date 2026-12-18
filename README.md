@@ -42,3 +42,6 @@ Beispielbefehle:
 - „Öffne die Kamera-App.“
 
 Der lokale Aktionsparser ist eine KI-Auswertung und kann sich irren. Prüfe deshalb immer die angezeigte Aktion. Eine PWA kann weiterhin weder den systemweiten iOS-Zeiger bewegen noch beliebige Bildschirmstellen antippen oder andere Apps auslesen.
+
+
+Offline-Befehle sind ebenfalls für einfache Aktionen vorhanden: Projekte und Routinen anlegen, Aufgaben abhaken, Listen ansehen sowie Timer/Fokus/App-Aktionen an den universellen Kurzbefehl übergeben. Für einen Offline-Termin kann das Format `Erstelle Termin: Mathe | 2026-12-20 | 15:00` verwendet werden. Mit geladenem Modell kann die natürlichsprachliche Erkennung weitere Formulierungen verstehen.
