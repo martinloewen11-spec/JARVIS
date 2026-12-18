@@ -1,5 +1,5 @@
-const CACHE='jarvis-v3';
-const FILES=['./','./index.html','./manifest.json','./icon.svg'];
+const CACHE='jarvis-v4';
+const FILES=['./','./index.html','./manifest.json','./icon.svg','./agent-engine.js','./skills/index.json','./skills/task-management/SKILL.md','./skills/notes-memory/SKILL.md','./skills/ios-shortcuts/SKILL.md','./skills/webuntis-school/SKILL.md','./skills/daily-planning/SKILL.md'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('jarvis-')&&k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',event=>{
