@@ -14,7 +14,7 @@ A complete mobile-first rebuild for GitHub Pages.
 A GitHub Pages PWA cannot control iOS globally, move a system cursor, tap arbitrary areas in other apps, or read their screens. It can interact with its own UI and invoke explicitly configured iOS Shortcuts and supported URL schemes. iOS may show confirmation or permission prompts.
 
 ## Local model
-The app imports WebLLM from esm.run and loads LFM2.5-350M-q4f16_1-MLC only after the user taps the load button. First download requires internet. WebGPU and sufficient device memory are required; iOS Safari support varies. Local data features work even if the model cannot load.
+The app automatically initializes LFM2.5-350M-q4f16_1-MLC on app launch through WebLLM from esm.run. The first download requires internet and may take several minutes; WebLLM/browser caching can allow later launches to reuse model files. WebGPU and sufficient device memory are required; iOS Safari support varies. If WebGPU is unavailable or loading fails, local data features still work and the manual load button can be retried. The model is not bundled into the service-worker app shell because its weights are large.
 
 ## Shortcuts
 Create your own shortcuts in Apple's Shortcuts app with these names, or change them in JARVIS settings:
