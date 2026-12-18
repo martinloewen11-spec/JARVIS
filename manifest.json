@@ -1,13 +1,1 @@
-{
-  "name": "JARVIS – Personal Assistant",
-  "short_name": "JARVIS",
-  "description": "Persönlicher Assistent mit Offline-Grundfunktionen",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#090b0e",
-  "theme_color": "#090b0e",
-  "icons": [
-    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
-  ]
-}
+{"name":"JARVIS · Personal Intelligence","short_name":"JARVIS","description":"Persönlicher lokaler KI-Assistent","start_url":"./","scope":"./","display":"standalone","background_color":"#070b12","theme_color":"#070b12","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
