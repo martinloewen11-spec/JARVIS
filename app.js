@@ -27,55 +27,48 @@ function speakText(text){if(!("speechSynthesis"in window)){toast("Sprachausgabe 
 function restoreChat(){if(data.chat.length){$("chatLog").innerHTML="";data.chat.slice(-30).forEach(m=>addMessage(m.text,m.who,false))}}
 function saveTask(text){data.tasks.unshift({text,priority:"Normal",done:false,created:new Date().toLocaleDateString("de-DE")});persist("tasks");render()}
 function findMemory(q){const terms=q.toLowerCase().split(/\W+/).filter(x=>x.length>3);return data.memory.map(m=>({m,score:terms.filter(t=>(m.title+" "+m.category).toLowerCase().includes(t)).length})).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,4).map(x=>x.m.title)}
-async function localAction(q){let m;if((m=q.match(/(?:erstelle|füge hinzu|trag ein|lege an)\s*(?:eine?\s*)?aufgabe\s*:?\s*(.+)/i))){if(!confirm("Aufgabe speichern?\n"+m[1]))return "Aktion abgebrochen.";saveTask(m[1].trim());return "Erledigt. Ich habe die Aufgabe gespeichert: "+m[1].trim()}if((m=q.match(/(?:erstelle|schreibe|speichere)\s*(?:eine?\s*)?notiz\s*:?\s*(.+)/i))){if(!confirm("Notiz in JARVIS speichern?\n"+m[1]))return "Aktion abgebrochen.";data.notes.unshift({title:"Notiz",content:m[1].trim(),meta:new Date().toLocaleDateString("de-DE")});persist("notes");render();return "Die Notiz ist in JARVIS gespeichert."}if((m=q.match(/(?:merke dir|merk dir|erinnere dich daran)\s*:?\s*(.+)/i))){if(!confirm("Diese Information im JARVIS-Gedächtnis speichern?\n"+m[1]))return "Aktion abgebrochen.";data.memory.unshift({title:m[1].trim(),category:"Wichtig",created:new Date().toLocaleDateString("de-DE")});persist("memory");render();return "Ich habe die Information in deinem lokalen Gedächtnis gespeichert."}if(/(?:zeige|liste|was sind).*(?:aufgaben|tasks)/i.test(q)){const a=data.tasks.filter(t=>!t.done);return a.length?"Deine offenen Aufgaben:\n"+a.map((t,i)=>(i+1)+". "+t.text).join("\n"):"Du hast gerade keine offenen Aufgaben."}if(/(?:zeige|liste).*(?:notizen)/i.test(q))return data.notes.length?"Deine letzten Notizen:\n"+data.notes.slice(0,8).map(n=>"• "+(n.title||n.content)).join("\n"):"Du hast noch keine Notizen gespeichert.";if(/(?:zeige|was weißt|erinnerst du).*(?:gedächtnis|gemerkt|über mich)/i.test(q)){const mem=data.memory.slice(0,8);return mem.length?"Das steht in deinem Gedächtnis:\n"+mem.map(x=>"• ["+x.category+"] "+x.title).join("\n"):"Dein Gedächtnis ist noch leer."}if((m=q.match(/(?:öffne|zeige)\s+(?:den )?(?:bereich )?(start|übersicht|assistent|aufgaben|kalender|projekte|notizen|gedächtnis|routinen|schule|aktionen|einstellungen)/i))){const map={start:"home",übersicht:"home",assistent:"assistant",aufgaben:"tasks",kalender:"calendar",projekte:"projects",notizen:"notes",gedächtnis:"memory",routinen:"routines",schule:"school",aktionen:"control",einstellungen:"settings"};go(map[m[1].toLowerCase()]);return "Bereich geöffnet."}if((m=q.match(/(?:öffne|starte)\s+(https?:\/\/\S+)/i))){const ok=runShortcut(shortcutNames.open,m[1]);return ok?"Website-Kurzbefehl an iOS übergeben.":"Aktion abgebrochen."}if((m=q.match(/(?:erstelle|setze)\s*(?:eine?\s*)?erinnerung\s*:?\s*(.+)/i))){const ok=runShortcut(shortcutNames.reminder,m[1]);return ok?"Erinnerungs-Kurzbefehl an iOS übergeben.":"Aktion abgebrochen."}if((m=q.match(/(?:erstelle|lege an)\s*(?:ein )?projekt\s*:?\s*(.+)/i))){if(!confirm("Projekt anlegen?\n"+m[1]))return "Aktion abgebrochen.";data.projects.unshift({title:m[1].trim(),created:new Date().toLocaleDateString("de-DE")});persist("projects");render();return "Projekt angelegt: "+m[1].trim()}
-if((m=q.match(/(?:füge hinzu|erstelle|ergänze)\s*(?:einen )?routinen[- ]?schritt\s*:?\s*(.+)/i))){if(!confirm("Routinen-Schritt hinzufügen?\n"+m[1]))return "Aktion abgebrochen.";data.routines.unshift({title:m[1].trim(),created:new Date().toLocaleDateString("de-DE")});persist("routines");render();return "Routinen-Schritt ergänzt."}
-if((m=q.match(/(?:erstelle|lege an)\s*(?:einen )?termin\s*:\s*(.+?)\s*\|\s*(\d{4}-\d{2}-\d{2})\s*\|\s*((?:[01]\d|2[0-3]):[0-5]\d)/i))){if(!confirm("Termin speichern?\n"+m[1]+" · "+m[2]+" · "+m[3]))return "Aktion abgebrochen.";data.events.push({title:m[1].trim(),date:m[2]+" · "+m[3]});data.events.sort((a,b)=>a.date.localeCompare(b.date));persist("events");render();return "Termin gespeichert."}
-if((m=q.match(/(?:markiere|hake)\s+(.+?)\s+(?:als )?(?:erledigt|ab)/i))){const t=data.tasks.find(x=>!x.done&&(x.text||"").toLowerCase().includes(m[1].toLowerCase()));if(!t)return "Ich finde diese offene Aufgabe nicht.";if(!confirm("Aufgabe als erledigt markieren?\n"+t.text))return "Aktion abgebrochen.";t.done=true;persist("tasks");render();return "Erledigt markiert: "+t.text}
-if(/(?:zeige|liste).*(?:projekte)/i.test(q))return data.projects.length?"Deine Projekte:\n"+data.projects.map((x,i)=>(i+1)+". "+x.title).join("\n"):"Noch keine Projekte.";
-if(/(?:zeige|liste).*(?:termine|kalender)/i.test(q))return data.events.length?"Deine Termine:\n"+data.events.map((x,i)=>(i+1)+". "+x.title+" – "+x.date).join("\n"):"Noch keine Termine.";
-if((m=q.match(/(?:starte|setze)\s*(?:einen )?timer\s*(?:für|auf)?\s*(.+)/i))){const ok=runShortcut(shortcutNames.action,JSON.stringify({action:"start_timer",duration:m[1].trim()}));return ok?"Timer-Aktion an iOS übergeben.":"Aktion abgebrochen."}
-if((m=q.match(/(?:aktiviere|schalte ein|setze)\s*(?:den )?fokus\s*(.+)/i))){const ok=runShortcut(shortcutNames.action,JSON.stringify({action:"set_focus",mode:m[1].trim()}));return ok?"Fokus-Aktion an iOS übergeben.":"Aktion abgebrochen."}
-if((m=q.match(/(?:öffne|starte)\s+(?:die )?(.+?)(?:-app| app)?$/i))&&!/^https?:/i.test(m[1])){const ok=runShortcut(shortcutNames.action,JSON.stringify({action:"open_app",app:m[1].trim()}));return ok?"App-Öffnen an iOS übergeben.":"Aktion abgebrochen."}
-if((m=q.match(/(?:sende|schicke)\s+(?:eine )?nachricht\s+an\s+(.+?)\s*:\s*(.+)/i))){const ok=runShortcut(shortcutNames.action,JSON.stringify({action:"send_message",recipient:m[1].trim(),message:m[2].trim()}));return ok?"Nachricht an den iOS-Kurzbefehl übergeben. Prüfe Empfänger und Text vor dem Senden.":"Aktion abgebrochen."}
-if(/uhrzeit/.test(q))return "Es ist "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr.";if(/datum|welcher tag/.test(q))return "Heute ist "+new Date().toLocaleDateString("de-DE")+".";return null}
-async function smartAction(q){
-if(!engine||!/(aufgabe|notiz|merk|erinner|projekt|routine|öffne|zeige|liste|termin|kalender|navigier|geh zu|schul|nachricht|timer|fokus|app|iphone|handy|erledigt|abhaken)/i.test(q))return null;
-const prompt='Ordne die Anfrage einer JARVIS-Aktion zu. Antworte nur als JSON mit action, value, date, time, view und deviceAction. action: task,note,memory,project,routine,event,complete_task,list_tasks,list_notes,list_memory,list_projects,list_events,list_routines,navigate,device_action oder chat. Datum YYYY-MM-DD, Zeit HH:MM. deviceAction nur open_app,send_message,start_timer,set_focus,create_reminder,create_note,open_website,create_calendar_event. Keine Daten erfinden. navigate nur home,assistant,tasks,calendar,projects,notes,memory,routines,school,control,settings. Bei Unklarheit chat. Anfrage: '+q;
-try{
-let raw=(await engine.chat.completions.create({messages:[{role:"system",content:"Du bist ein Aktionsparser. Gib ausschließlich valides JSON aus."},{role:"user",content:prompt}],temperature:0,max_tokens:180})).choices?.[0]?.message?.content||"";
-raw=raw.replace(/^`{3}(?:json)?/i,"").replace(/`{3}$/,"").trim();
-const a=JSON.parse(raw),allowed=["task","note","memory","project","routine","event","complete_task","list_tasks","list_notes","list_memory","list_projects","list_events","list_routines","navigate","device_action","chat"];
-if(!a||!allowed.includes(a.action))return null;
-for(const k of ["value","date","time","view","deviceAction"])a[k]=typeof a[k]==="string"?a[k].trim():"";
-if(a.action==="chat")return null;
-if(a.action==="navigate"){if(!["home","assistant","tasks","calendar","projects","notes","memory","routines","school","control","settings"].includes(a.view))return null;go(a.view);return "Ich habe den Bereich "+a.view+" geöffnet."}
-if(["task","note","memory","project","routine","event","complete_task","device_action"].includes(a.action)&&(!a.value||a.value.length>300))return null;
-if(a.action==="event"&&(!/^\d{4}-\d{2}-\d{2}$/.test(a.date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time)))return "Für einen Termin brauche ich ein eindeutiges Datum und eine Uhrzeit.";
-if(a.action==="device_action"&&!["open_app","send_message","start_timer","set_focus","create_reminder","create_note","open_website","create_calendar_event"].includes(a.deviceAction))return null;
-if(a.action==="list_tasks"){const xs=data.tasks.filter(x=>!x.done);return xs.length?"Deine offenen Aufgaben:\n"+xs.map((x,i)=>(i+1)+". "+x.text).join("\n"):"Keine offenen Aufgaben."}
-if(a.action==="list_notes")return data.notes.length?"Deine Notizen:\n"+data.notes.slice(0,8).map(x=>"• "+(x.title||x.content)).join("\n"):"Noch keine Notizen gespeichert.";
-if(a.action==="list_memory")return data.memory.length?"Dein Gedächtnis:\n"+data.memory.slice(0,8).map(x=>"• ["+x.category+"] "+x.title).join("\n"):"Dein Gedächtnis ist noch leer.";
-if(a.action==="list_projects")return data.projects.length?"Deine Projekte:\n"+data.projects.slice(0,10).map((x,i)=>(i+1)+". "+x.title).join("\n"):"Noch keine Projekte angelegt.";
-if(a.action==="list_events")return data.events.length?"Deine Termine:\n"+data.events.slice(0,10).map((x,i)=>(i+1)+". "+x.title+" – "+x.date).join("\n"):"Noch keine Termine gespeichert.";
-if(a.action==="list_routines")return data.routines.length?"Deine Routinen:\n"+data.routines.slice(0,10).map((x,i)=>(i+1)+". "+(x.title||x.text)).join("\n"):"Noch keine Routinen gespeichert.";
-let targetTask=null;
-if(a.action==="complete_task"){targetTask=data.tasks.find(t=>!t.done&&(t.text||"").toLowerCase().includes(a.value.toLowerCase()));if(!targetTask)return "Ich finde keine passende offene Aufgabe."}
-const labels={task:"Aufgabe speichern",note:"Notiz speichern",memory:"Gedächtniseintrag speichern",project:"Projekt anlegen",routine:"Routine ergänzen",event:"Termin speichern",complete_task:"Aufgabe abhaken",device_action:"iPhone-Kurzbefehl starten"};
-const detail=a.action==="event"?a.value+" am "+a.date+" um "+a.time:a.action==="device_action"?a.deviceAction+": "+a.value:a.value;
-if(!confirm("JARVIS möchte ausführen:\n"+labels[a.action]+"\n"+detail+"\n\nFortfahren?"))return "Aktion abgebrochen.";
-const today=new Date().toLocaleDateString("de-DE");
-if(a.action==="task"){saveTask(a.value);return "Aufgabe gespeichert: "+a.value}
-if(a.action==="note"){data.notes.unshift({title:"Notiz",content:a.value,meta:today});persist("notes");render();return "Notiz gespeichert."}
-if(a.action==="memory"){data.memory.unshift({title:a.value,category:"Wichtig",created:today});persist("memory");render();return "Im Gedächtnis gespeichert."}
-if(a.action==="project"){data.projects.unshift({title:a.value,created:today});persist("projects");render();return "Projekt angelegt."}
-if(a.action==="routine"){data.routines.unshift({title:a.value,created:today});persist("routines");render();return "Routine ergänzt."}
-if(a.action==="event"){data.events.push({title:a.value,date:a.date+" · "+a.time});data.events.sort((x,y)=>(x.date||"").localeCompare(y.date||""));persist("events");render();return "Termin in JARVIS gespeichert."}
-if(a.action==="complete_task"){targetTask.done=true;persist("tasks");render();return "Erledigt markiert: "+targetTask.text}
-if(a.action==="device_action"){const ok=runShortcut(shortcutNames.action,JSON.stringify({action:a.deviceAction,input:a.value}),true);return ok?"iPhone-Aktion an Kurzbefehle übergeben. iOS kann noch eine Bestätigung verlangen.":"Kurzbefehl konnte nicht gestartet werden."}
-}catch(e){return null}
-return null;
+async function localAction(q){
+ const value=q.trim();let m;
+ m=value.match(/^(?:erstelle|füge hinzu|trag ein|lege an)\s*(?:eine?\s*)?aufgabe\s*:?\s*(.+)$/i);
+ if(m){const v=m[1].trim();if(!confirm("Aufgabe speichern?\n"+v))return "Aktion abgebrochen.";saveTask(v);return "Aufgabe gespeichert: "+v;}
+ m=value.match(/^(?:erstelle|schreibe|speichere)\s*(?:eine?\s*)?notiz\s*:?\s*(.+)$/i);
+ if(m){const v=m[1].trim();if(!confirm("Notiz speichern?\n"+v))return "Aktion abgebrochen.";data.notes.unshift({title:"Notiz",content:v,meta:new Date().toLocaleDateString("de-DE")});persist("notes");render();return "Notiz gespeichert.";}
+ m=value.match(/^(?:merke dir|merk dir|erinnere dich daran)\s*:?\s*(.+)$/i);
+ if(m){const v=m[1].trim();if(!confirm("Im Gedächtnis speichern?\n"+v))return "Aktion abgebrochen.";data.memory.unshift({title:v,category:"Wichtig",created:new Date().toLocaleDateString("de-DE")});persist("memory");render();return "Im Gedächtnis gespeichert.";}
+ if(/(?:zeige|liste|was sind).*(?:aufgaben|tasks)/i.test(value)){const a=data.tasks.filter(t=>!t.done);return a.length?"Deine offenen Aufgaben:\n"+a.map((t,i)=>(i+1)+". "+t.text).join("\n"):"Keine offenen Aufgaben.";}
+ if(/(?:zeige|liste).*(?:notizen)/i.test(value))return data.notes.length?"Deine letzten Notizen:\n"+data.notes.slice(0,8).map(n=>"• "+(n.title||n.content)).join("\n"):"Noch keine Notizen.";
+ if(/(?:zeige|was weißt|erinnerst du).*(?:gedächtnis|gemerkt|über mich)/i.test(value))return data.memory.length?"Dein Gedächtnis:\n"+data.memory.slice(0,8).map(x=>"• "+x.title).join("\n"):"Dein Gedächtnis ist leer.";
+ m=value.match(/^(?:öffne|zeige)\s+(?:den\s+)?(?:bereich\s+)?(start|übersicht|assistent|aufgaben|kalender|projekte|notizen|gedächtnis|routinen|schule|aktionen|einstellungen)$/i);
+ if(m){const map={start:"home",übersicht:"home",assistent:"assistant",aufgaben:"tasks",kalender:"calendar",projekte:"projects",notizen:"notes",gedächtnis:"memory",routinen:"routines",schule:"school",aktionen:"control",einstellungen:"settings"};go(map[m[1].toLowerCase()]);return "Bereich geöffnet.";}
+ m=value.match(/^(?:öffne|starte)\s+(https?:\/\/\S+)$/i);
+ if(m)return runShortcut(shortcutNames.open,m[1])?"Website-Kurzbefehl an iOS übergeben.":"Aktion abgebrochen.";
+ m=value.match(/^(?:erstelle|setze)\s*(?:eine?\s*)?erinnerung\s*:?\s*(.+)$/i);
+ if(m)return runShortcut(shortcutNames.reminder,m[1])?"Erinnerungs-Kurzbefehl an iOS übergeben.":"Aktion abgebrochen.";
+ m=value.match(/^(?:erstelle|lege an)\s*(?:ein\s*)?projekt\s*:?\s*(.+)$/i);
+ if(m){const v=m[1].trim();if(!confirm("Projekt anlegen?\n"+v))return "Aktion abgebrochen.";data.projects.unshift({title:v,created:new Date().toLocaleDateString("de-DE")});persist("projects");render();return "Projekt angelegt: "+v;}
+ return null;
 }
-async function answer(q){if(busy)return;busy=true;$("sendButton").disabled=true;try{const action=await localAction(q);if(action){addMessage(action);return}if(engine){const smart=await smartAction(q);if(smart){addMessage(smart);return}}if(!engine){addMessage("Mein lokales KI-Modell ist noch nicht geladen. Aufgaben, Notizen und Gedächtnis funktionieren trotzdem. Öffne Einstellungen, um das Modell zu laden.");return}const mem=findMemory(q),context="\nOffene Aufgaben: "+data.tasks.filter(x=>!x.done).map(x=>x.text).slice(0,12).join("; ")+"\nProjekte: "+data.projects.map(x=>x.title).slice(0,8).join("; ")+"\nRelevante Gedächtniseinträge: "+mem.join("; ")+"\nGespeicherte Ziele und Vorlieben: "+data.memory.filter(x=>["Ziele","Vorlieben","Wichtig"].includes(x.category)).slice(0,12).map(x=>x.title).join("; ")+"\nRoutinen: "+data.routines.map(x=>x.title).slice(0,8).join("; ")+"\nKommende Termine: "+data.events.filter(x=>x.date).slice(0,8).map(x=>x.title+" ("+x.date+")").join("; ")+"\nLetzte Notizen: "+data.notes.slice(0,6).map(x=>(x.title||"Notiz")+": "+(x.content||"")).join("; ").slice(0,1200)+"\nSchulnotiz: "+data.school.slice(0,1000);const messages=[{role:"system",content:"Du bist JARVIS, ein ruhiger, kompetenter persönlicher Assistent. Antworte auf Deutsch. Du läufst lokal im Browser und bist nicht ChatGPT. Behaupte niemals, Aktionen außerhalb dieser App ausgeführt zu haben. Du kannst lokale JARVIS-Daten verwalten oder einen konfigurierten iOS-Kurzbefehl nach Bestätigung starten. Wenn etwas nicht unterstützt wird, erkläre es ehrlich. Lokaler Kontext: "+context},...data.chat.slice(-10).map(m=>({role:m.who==="user"?"user":"assistant",content:m.text})),{role:"user",content:q}];const out=await engine.chat.completions.create({messages,temperature:.65,max_tokens:260});addMessage(out.choices?.[0]?.message?.content?.trim()||"Ich konnte gerade keine Antwort erzeugen.")}catch(e){addMessage("Es gab ein Problem mit dem lokalen Modell. Prüfe, ob es vollständig geladen ist, und versuche es erneut.");$("modelMessage").textContent=String(e.message||e)}finally{busy=false;$("sendButton").disabled=false;if(liveVoice&&waitingForSpeech){waitingForSpeech=false;if(!$("speakToggle").checked)startListening()}}
+async function smartAction(q){return null;}
+async function answer(q){
+ if(busy)return;
+ busy=true;
+ $("sendButton").disabled=true;
+ try{
+  const action=await localAction(q);
+  if(action){addMessage(action);return;}
+  if(!engine){addMessage("Mein lokales KI-Modell ist noch nicht geladen. Die lokalen Funktionen für Aufgaben, Notizen und Gedächtnis bleiben verfügbar.");return;}
+  const messages=[{role:"system",content:"Du bist JARVIS, ein ruhiger, kompetenter persönlicher Assistent. Antworte auf Deutsch. Du bist ein lokales Modell im Browser und nicht ChatGPT. Behaupte niemals, Aktionen außerhalb dieser App ausgeführt zu haben."},...data.chat.slice(-10).map(m=>({role:m.who==="user"?"user":"assistant",content:m.text})),{role:"user",content:q}];
+  const out=await engine.chat.completions.create({messages,temperature:.65,max_tokens:260});
+  addMessage(out.choices?.[0]?.message?.content?.trim()||"Ich konnte gerade keine Antwort erzeugen.");
+ }catch(e){
+  addMessage("Es gab ein Problem mit JARVIS. Bitte versuche es erneut.");
+  const status=$("modelMessage");if(status)status.textContent=String(e.message||e);
+ }finally{
+  busy=false;
+  $("sendButton").disabled=false;
+  if(liveVoice&&waitingForSpeech){waitingForSpeech=false;if(!$("speakToggle").checked)startListening();}
+ }
+}
 function send(){const q=$("chatInput").value.trim();if(!q)return;$("chatInput").value="";addMessage(q,"user");answer(q)}
 $("sendButton").onclick=send;$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{$("chatInput").value=b.dataset.prompt;send()});
