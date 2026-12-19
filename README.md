@@ -45,3 +45,7 @@ Der lokale Aktionsparser ist eine KI-Auswertung und kann sich irren. Prüfe desh
 
 
 Offline-Befehle sind ebenfalls für einfache Aktionen vorhanden: Projekte und Routinen anlegen, Aufgaben abhaken, Listen ansehen sowie Timer/Fokus/App-Aktionen an den universellen Kurzbefehl übergeben. Für einen Offline-Termin kann das Format `Erstelle Termin: Mathe | 2026-12-20 | 15:00` verwendet werden. Mit geladenem Modell kann die natürlichsprachliche Erkennung weitere Formulierungen verstehen.
+
+
+## Live-Sprachmodus
+Im Assistenten kann der Nutzer den Live-Gesprächsmodus manuell starten. JARVIS hört dann eine Äußerung, sendet sie automatisch an die lokale Aktionslogik bzw. das geladene lokale Modell, liest die Antwort über die deutsche Systemstimme vor und startet danach die nächste Spracheingabe. Der Modus muss durch Tippen gestartet werden, da iOS Mikrofonzugriff nicht automatisch beim App-Öffnen erlaubt. Die Verfügbarkeit von SpeechRecognition und kontinuierlicher Spracheingabe hängt vom Browser ab; bei fehlender Unterstützung bleibt die manuelle Mikrofonfunktion verfügbar. Der Nutzer kann den Modus jederzeit beenden.
