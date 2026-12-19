@@ -49,3 +49,9 @@ Offline-Befehle sind ebenfalls für einfache Aktionen vorhanden: Projekte und Ro
 
 ## Live-Sprachmodus
 Im Assistenten kann der Nutzer den Live-Gesprächsmodus manuell starten. JARVIS hört dann eine Äußerung, sendet sie automatisch an die lokale Aktionslogik bzw. das geladene lokale Modell, liest die Antwort über die deutsche Systemstimme vor und startet danach die nächste Spracheingabe. Der Modus muss durch Tippen gestartet werden, da iOS Mikrofonzugriff nicht automatisch beim App-Öffnen erlaubt. Die Verfügbarkeit von SpeechRecognition und kontinuierlicher Spracheingabe hängt vom Browser ab; bei fehlender Unterstützung bleibt die manuelle Mikrofonfunktion verfügbar. Der Nutzer kann den Modus jederzeit beenden.
+
+
+## iPhone-Agentenbrücke (Ausbaustufe 1)
+JARVIS kann iOS-Kurzbefehle über Apples dokumentiertes URL-Schema mit Texteingabe starten. In den Einstellungen lässt sich die automatische Übergabe für begrenzte Routineaktionen aktivieren: unterstützte App öffnen, Website öffnen, Timer und Fokus. Diese Option ist standardmäßig ausgeschaltet. Erinnerungen und andere Aktionen mit Außenwirkung benötigen weiterhin eine Bestätigung. Der Aktionsverlauf zeigt, welche Aufträge an iOS übergeben wurden; JARVIS kann den tatsächlichen Abschluss nicht zuverlässig aus der PWA heraus verifizieren.
+
+Der universelle Kurzbefehl `JARVIS - Aktion ausführen` muss manuell erstellt werden und die JSON-Eingabe `action` und `input` auswerten. Unterstützte Aktionsnamen: `open_app`, `open_url`, `start_timer`, `set_focus`, `create_reminder`. In Kurzbefehle dürfen nur die Aktionen eingerichtet werden, die du bewusst freigibst. Die PWA kann andere Apps nicht systemweit fernsteuern.
